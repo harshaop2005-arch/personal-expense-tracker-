@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block auth %}
+<h1>Create your account</h1>
+<p class="muted">It takes less than a minute.</p>
+<form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Full name
+    <input type="text" name="name" value="{{ request.form.get('name', '') }}" minlength="2" maxlength="100" autocomplete="name" required>
+  </label>
+  <label>Email
+    <input type="email" name="email" value="{{ request.form.get('email', '') }}" maxlength="150" autocomplete="email" required>
+  </label>
+  <label>Password (at least 8 characters)
+    <input type="password" name="password" id="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+  </label>
+  <label>Confirm password
+    <input type="password" name="confirm_password" id="confirmPassword" minlength="8" maxlength="128" autocomplete="new-password" required>
+  </label>
+  <button class="btn btn-primary btn-block" type="submit">Create account</button>
+</form>
+<p class="muted center">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+{% endblock %}

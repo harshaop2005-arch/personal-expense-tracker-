@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · Spendwise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% macro flashes() %}
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+  {% endfor %}
+{% endmacro %}
+
+{% if session.user_id %}
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">{{ currency }}</span>Spendwise</a>
+      <nav>
+        {% for endpoint, label, icon in [
+             ('dashboard', 'Dashboard', 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z'),
+             ('expenses', 'Expenses', 'M4 6h16M4 12h16M4 18h10'),
+             ('add_expense', 'Add Expense', 'M12 5v14M5 12h14'),
+             ('reports', 'Reports', 'M4 20V10M10 20V4M16 20v-7M22 20H2')] %}
+          <a href="{{ url_for(endpoint) }}" class="nav-link {{ 'active' if request.endpoint == endpoint }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}"/></svg>{{ label }}
+          </a>
+        {% endfor %}
+      </nav>
+      <div class="sidebar-user">
+        <div class="avatar">{{ session.user_name[0]|upper }}</div>
+        <span class="user-name">{{ session.user_name }}</span>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn-logout" type="submit">Log out</button>
+        </form>
+      </div>
+    </aside>
+    <div class="overlay" id="overlay"></div>
+
+    <main class="content">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu">☰</button>
+        <h1>{{ self.title() }}</h1>
+        {% if request.endpoint != 'add_expense' %}
+          <a class="btn btn-primary" href="{{ url_for('add_expense') }}">+ Add Expense</a>
+        {% endif %}
+      </header>
+      {{ flashes() }}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+{% else %}
+  <main class="auth-page">
+    <section class="auth-hero">
+      <div class="brand"><span class="brand-mark">{{ currency }}</span>Spendwise</div>
+      <h2>Know where every rupee goes.</h2>
+      <p>Record daily spending, filter your history and see clear monthly reports.</p>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-card">
+        {{ flashes() }}
+        {% block auth %}{% endblock %}
+      </div>
+    </section>
+  </main>
+{% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

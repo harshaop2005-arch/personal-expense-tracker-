@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Add Expense{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Title
+      <input type="text" name="title" value="{{ form.title or '' }}" maxlength="100" placeholder="e.g. Lunch with friends" required>
+    </label>
+    <div class="row">
+      <label>Amount ({{ currency }})
+        <input type="number" name="amount" value="{{ form.amount or '' }}" step="0.01" min="0.01" max="99999999.99" required>
+      </label>
+      <label>Date
+        <input type="date" name="expense_date" value="{{ form.expense_date or '' }}" min="2000-01-01" max="{{ today }}" required>
+      </label>
+    </div>
+    <label>Category
+      <select name="category" required>
+        <option value="">Choose a category</option>
+        {% for c in categories %}
+          <option {{ 'selected' if form.category == c }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Description (optional)
+      <textarea name="description" rows="3" maxlength="500">{{ form.description or '' }}</textarea>
+    </label>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Save expense</button>
+      <a class="btn btn-light" href="{{ url_for('expenses') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

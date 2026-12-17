@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="cards">
+  <div class="card stat stat-main">
+    <span class="stat-label">This month</span>
+    <strong>{{ stats.month|money }}</strong>
+    <small>{{ today.strftime('%B %Y') }}</small>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Today</span>
+    <strong>{{ stats.today|money }}</strong>
+    <small>{{ today.strftime('%d %b %Y') }}</small>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Total expenses</span>
+    <strong>{{ stats.total|money }}</strong>
+    <small>All time</small>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Transactions</span>
+    <strong>{{ stats.count }}</strong>
+    <small>All time</small>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Monthly summary</h2>
+    <p class="muted">Last 6 months</p>
+    <div class="chart-box">
+      <canvas data-chart="bar" data-currency="{{ currency }}"
+              data-labels='{{ monthly|map(attribute="label")|list|tojson }}'
+              data-values='{{ monthly|map(attribute="total")|list|tojson }}'></canvas>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Where it went</h2>
+    <p class="muted">{{ today.strftime('%B') }} by category</p>
+    {% for row in by_category %}
+      <div class="meter">
+        <div class="meter-head"><span>{{ row.category }}</span><strong>{{ row.total|money }}</strong></div>
+        <progress class="cat-{{ row.category }}" value="{{ row.total }}" max="{{ by_category[0].total }}"></progress>
+      </div>
+    {% else %}
+      <p class="empty">No spending this month yet.</p>
+    {% endfor %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Recent transactions</h2>
+    <a href="{{ url_for('expenses') }}">View all →</a>
+  </div>
+  {% if recent %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Category</th><th>Date</th><th class="right">Amount</th></tr></thead>
+        <tbody>
+          {% for e in recent %}
+            <tr>
+              <td data-label="Title">{{ e.title }}</td>
+              <td data-label="Category"><span class="badge cat-{{ e.category }}">{{ e.category }}</span></td>
+              <td data-label="Date">{{ e.expense_date.strftime('%d %b %Y') }}</td>
+              <td data-label="Amount" class="right amount">{{ e.amount|money }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No expenses yet. <a href="{{ url_for('add_expense') }}">Add your first one</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

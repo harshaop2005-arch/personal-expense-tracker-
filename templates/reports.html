@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<form method="get" class="card month-picker">
+  <label>Report month
+    <input type="month" name="month" value="{{ month.strftime('%Y-%m') }}"
+           min="2000-01" max="{{ this_month.strftime('%Y-%m') }}">
+  </label>
+  <button class="btn btn-primary" type="submit">Show</button>
+</form>
+
+<div class="cards cards-3">
+  <div class="card stat stat-main">
+    <span class="stat-label">Total spent</span>
+    <strong>{{ total|money }}</strong>
+    <small>{{ month.strftime('%B %Y') }}</small>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Transactions</span>
+    <strong>{{ count }}</strong>
+    <small>{{ month.strftime('%B %Y') }}</small>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">Top category</span>
+    <strong>{{ by_category[0].category if by_category else '—' }}</strong>
+    <small>{{ by_category[0].total|money if by_category else 'No data' }}</small>
+  </div>
+</div>
+
+<div class="grid-equal">
+  <section class="card">
+    <h2>Category-wise spending</h2>
+    {% if by_category %}
+      <div class="chart-box">
+        <canvas data-chart="doughnut" data-currency="{{ currency }}"
+                data-labels='{{ by_category|map(attribute="category")|list|tojson }}'
+                data-values='{{ by_category|map(attribute="total")|map("float")|list|tojson }}'></canvas>
+      </div>
+    {% else %}
+      <p class="empty">No expenses in {{ month.strftime('%B %Y') }}.</p>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>Category breakdown</h2>
+    {% if by_category %}
+      <table class="compact">
+        <thead><tr><th>Category</th><th class="right">Amount</th><th class="right">Share</th></tr></thead>
+        <tbody>
+          {% for row in by_category %}
+            <tr>
+              <td><span class="badge cat-{{ row.category }}">{{ row.category }}</span></td>
+              <td class="right amount">{{ row.total|money }}</td>
+              <td class="right">{{ '%.1f'|format(row.total / total * 100) }}%</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">Nothing to show.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Monthly spending trend</h2>
+  <p class="muted">Last 12 months</p>
+  <div class="chart-box">
+    <canvas data-chart="line" data-currency="{{ currency }}"
+            data-labels='{{ monthly|map(attribute="label")|list|tojson }}'
+            data-values='{{ monthly|map(attribute="total")|list|tojson }}'></canvas>
+  </div>
+</section>
+{% endblock %}
